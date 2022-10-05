@@ -43,7 +43,7 @@ A high-level language is any programming language that enables development of a 
 
 #### What is a program?
 A program is a sequence of instructions that specifies how to perform a computation. The computation might be something mathematical, such as solving
-a system of equations or finding the roots of a polynomial, but it can also be a symbolic computation, such as searching and replacing text in a document or (strangely enough) compiling a program. For more details, please see the book [How to Think Like a Computer Scientist: Learning with Python](https://www.greenteapress.com/thinkpython/thinkCSpy.pdf)
+a system of equations or finding the roots of a polynomial, but it can also be a symbolic computation, such as searching and replacing text in a document or (strangely enough) compiling a program. For more details, please see the book [How to Think Like a Computer Scientist: Learning with Python](https://www.greenteapress.com/thinkpython/thinkCSpy.pdf) and a fine [tutorial](https://python.land/introduction-to-python)
 
 **[⬆ back to top](#table-of-contents)**
 
