@@ -18,6 +18,12 @@
   - [More Control Flow Tools](#more-control-flow-tools)
   - [Defining Functions](#defining-functions)
 - [Coding Style](#coding-style)
+- [Data Structures](#data-structures)
+  - [Lists](#lists)
+  - [Dictionaries](#Dictionaries)
+  - [Modules](#modules)
+  - [Packages](#Packages)
+    - [Importing * From a Package](#importing-*-from-a-package)
 
 ## Installing Python
 It is relatively very easy to install python on windows, macOs and different varients of Ubuntu. Details could be found on this [LINK](https://www.digitalocean.com/community/tutorials/install-python-windows-10)  
@@ -331,7 +337,208 @@ For Python, [PEP 8](https://www.python.org/dev/peps/pep-0008) has emerged as the
 
   - Likewise, don’t use non-ASCII characters in identifiers if there is only the slightest chance people speaking a different language will read or maintain the code
 
+## Data Structures
+This section describes some things you’ve learned about already in more detail, and adds some new things as well.
+#### Lists
+The list data type has some more methods. Here are all of the methods of list objects:
+
+- list.**append**(x)
+    Add an item to the end of the list. Equivalent to a[len(a):] = [x].
+
+- list.**extend**(iterable)
+    Extend the list by appending all the items from the iterable. Equivalent to a[len(a):] = iterable.
+
+- list.**insert**(i, x)
+    Insert an item at a given position. The first argument is the index of the element before which to insert, so a.insert(0, x) inserts at the front of the list, and a.insert(len(a), x) is equivalent to a.append(x).
+
+- list.**remove**(x)
+    Remove the first item from the list whose value is equal to x. It raises a [ValueError](https://docs.python.org/3/library/exceptions.html#ValueError) if there is no such item.
+
+- list.**pop**([i])
+    Remove the item at the given position in the list, and return it. If no index is specified, a.pop() removes and returns the last item in the list. (The square brackets around the i in the method signature denote that the parameter is optional, not that you should type square brackets at that position. You will see this notation frequently in the Python Library Reference.)
+
+- list.**clear**()
+    Remove all items from the list. Equivalent to del a[:].
+
+- list.**index**(x[, start[, end]])
+    Return zero-based index in the list of the first item whose value is equal to x. Raises a [ValueError](https://docs.python.org/3/library/exceptions.html#ValueError) if there is no such item.
+
+    The optional arguments start and end are interpreted as in the slice notation and are used to limit the search to a particular subsequence of the list. The returned index is computed relative to the beginning of the full sequence rather than the start argument.
+
+- list.**count**(x)
+    Return the number of times x appears in the list.
+
+- list.**sort**(*, key=None, reverse=False)
+    Sort the items of the list in place (the arguments can be used for sort customization, see [sorted()](https://docs.python.org/3/library/functions.html#sorted) for their explanation).
+
+-  list.**reverse**()
+    Reverse the elements of the list in place.
+
+- list.**copy**()
+    Return a shallow copy of the list. Equivalent to a[:].
+
+An example that uses most of the list methods:
+```python
+>>> fruits = ['orange', 'apple', 'pear', 'banana', 'kiwi', 'apple', 'banana']
+>>> fruits.count('apple')
+2
+>>> fruits.count('tangerine')
+0
+>>> fruits.index('banana')
+3
+>>> fruits.index('banana', 4)  # Find next banana starting a position 4
+6
+>>> fruits.reverse()
+>>> fruits
+['banana', 'apple', 'kiwi', 'banana', 'pear', 'apple', 'orange']
+>>> fruits.append('grape')
+>>> fruits
+['banana', 'apple', 'kiwi', 'banana', 'pear', 'apple', 'orange', 'grape']
+>>> fruits.sort()
+>>> fruits
+['apple', 'apple', 'banana', 'banana', 'grape', 'kiwi', 'orange', 'pear']
+>>> fruits.pop()
+'pear'
+```
+More details could be found on this [link](https://docs.python.org/3/tutorial/datastructures.html#:~:text=5.1.-,More%20on%20Lists,-%C2%B6) 
+
+#### Dictionaries
+Another useful data type built into Python is the dictionary (see [Mapping Types — dict](https://docs.python.org/3/library/stdtypes.html#typesmapping)). Dictionaries are sometimes found in other languages as “associative memories” or “associative arrays”. Unlike sequences, which are indexed by a range of numbers, dictionaries are indexed by keys, which can be any immutable type; strings and numbers can always be keys. Tuples can be used as keys if they contain only strings, numbers, or tuples; if a tuple contains any mutable object either directly or indirectly, it cannot be used as a key. You can’t use lists as keys, since lists can be modified in place using index assignments, slice assignments, or methods like append() and extend().
+
+It is best to think of a dictionary as a set of key: value pairs, with the requirement that the keys are unique (within one dictionary). A pair of braces creates an empty dictionary: {}. Placing a comma-separated list of key:value pairs within the braces adds initial key:value pairs to the dictionary; this is also the way dictionaries are written on output.
+
+The main operations on a dictionary are storing a value with some key and extracting the value given the key. It is also possible to delete a key:value pair with del. If you store using a key that is already in use, the old value associated with that key is forgotten. It is an error to extract a value using a non-existent key.
+
+Performing list(d) on a dictionary returns a list of all the keys used in the dictionary, in insertion order (if you want it sorted, just use sorted(d) [in](https://docs.python.org/3/reference/expressions.html#in)stead). To check whether a single key is in the dictionary, use the in keyword.
+
+Here is a small example using a dictionary:
+```python
+>>> tel = {'jack': 4098, 'sape': 4139}
+>>> tel['guido'] = 4127
+>>> tel
+{'jack': 4098, 'sape': 4139, 'guido': 4127}
+>>> tel['jack']
+4098
+>>> del tel['sape']
+>>> tel['irv'] = 4127
+>>> tel
+{'jack': 4098, 'guido': 4127, 'irv': 4127}
+>>> list(tel)
+['jack', 'guido', 'irv']
+>>> sorted(tel)
+['guido', 'irv', 'jack']
+>>> 'guido' in tel
+True
+>>> 'jack' not in tel
+False
+```
+## Modules
+The biggest problem while workign with Python interpreter is, if you quit from the Python interpreter and enter it again, the definitions you have made (functions and variables) are lost. Therefore, if you want to write a somewhat longer program, you are better off using a text editor to prepare the input for the interpreter and running it with that file as input instead. This is known as creating a script. As your program gets longer, you may want to split it into several files for easier maintenance. You may also want to use a handy function that you’ve written in several programs without copying its definition into each program.
+
+To support this, Python has a way to put definitions in a file and use them in a script or in an interactive instance of the interpreter. Such a file is called a module; definitions from a module can be imported into other modules or into the main module (the collection of variables that you have access to in a script executed at the top level and in calculator mode).
+
+A module is a file containing Python definitions and statements. The file name is the module name with the suffix .py appended. Within a module, the module’s name (as a string) is available as the value of the global variable __name__. For instance, use your favorite text editor to create a file called fibo.py in the current directory with the following contents:
+```python
+# Fibonacci numbers module
+
+def fib(n):    # write Fibonacci series up to n
+    a, b = 0, 1
+    while a < n:
+        print(a, end=' ')
+        a, b = b, a+b
+    print()
+
+def fib2(n):   # return Fibonacci series up to n
+    result = []
+    a, b = 0, 1
+    while a < n:
+        result.append(a)
+        a, b = b, a+b
+    return result
+```
+Now enter the Python interpreter and import this module with the following command:
+```python
+>>> import fibo
+>>> fibo.fib(1000)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987
+>>> fibo.fib2(100)
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+>>> fibo.__name__
+'fibo'
+```
+## Packages
+Packages are a way of structuring Python’s module namespace by using “dotted module names”. For example, the module name A.B designates a submodule named B in a package named A. Just like the use of modules saves the authors of different modules from having to worry about each other’s global variable names, the use of dotted module names saves the authors of multi-module packages like NumPy or Pillow from having to worry about each other’s module names.
+
+Suppose you want to design a collection of modules (a “package”) for the uniform handling of sound files and sound data. There are many different sound file formats (usually recognized by their extension, for example: .wav, .aiff, .au), so you may need to create and maintain a growing collection of modules for the conversion between the various file formats. There are also many different operations you might want to perform on sound data (such as mixing, adding echo, applying an equalizer function, creating an artificial stereo effect), so in addition you will be writing a never-ending stream of modules to perform these operations. Here’s a possible structure for your package (expressed in terms of a hierarchical filesystem):
+```python
+sound/                          Top-level package
+      __init__.py               Initialize the sound package
+      formats/                  Subpackage for file format conversions
+              __init__.py
+              wavread.py
+              wavwrite.py
+              aiffread.py
+              aiffwrite.py
+              auread.py
+              auwrite.py
+              ...
+      effects/                  Subpackage for sound effects
+              __init__.py
+              echo.py
+              surround.py
+              reverse.py
+              ...
+      filters/                  Subpackage for filters
+              __init__.py
+              equalizer.py
+              vocoder.py
+              karaoke.py
+              ...
+```
+When importing the package, Python searches through the directories on sys.path looking for the package subdirectory.
+
+The __init__.py files are required to make Python treat directories containing the file as packages. This prevents directories with a common name, such as string, unintentionally hiding valid modules that occur later on the module search path. In the simplest case, __init__.py can just be an empty file, but it can also execute initialization code for the package or set the __all__ variable, described later.
+
+Users of the package can import individual modules from the package, for example:
+
+```python
+import sound.effects.echo
+```
+This loads the submodule sound.effects.echo. It must be referenced with its full name.
+
+```python
+sound.effects.echo.echofilter(input, output, delay=0.7, atten=4)
+```
+An alternative way of importing the submodule is:
 
 
+```python
+from sound.effects import echo
+```
+This also loads the submodule echo, and makes it available without its package prefix, so it can be used as follows:
+
+```python
+echo.echofilter(input, output, delay=0.7, atten=4)
+```
+Yet another variation is to import the desired function or variable directly:
 
 
+```python
+from sound.effects.echo import echofilter
+```
+Again, this loads the submodule echo, but this makes its function echofilter() directly available:
+
+
+```python
+echofilter(input, output, delay=0.7, atten=4)
+```
+Note that when using from package import item, the item can be either a submodule (or subpackage) of the package, or some other name defined in the package, like a function, class or variable. The import statement first tests whether the item is defined in the package; if not, it assumes it is a module and attempts to load it. If it fails to find it, an [ImportError](https://docs.python.org/3/library/exceptions.html#ImportError) exception is raised.
+
+#### Importing * From a Package
+Now what happens when the user writes from sound.effects import *? Ideally, one would hope that this somehow goes out to the filesystem, finds which submodules are present in the package, and imports them all. This could take a long time and importing sub-modules might have unwanted side-effects that should only happen when the sub-module is explicitly imported.
+
+The only solution is for the package author to provide an explicit index of the package. The [import](https://docs.python.org/3/reference/simple_stmts.html#import) statement uses the following convention: if a package’s __init__.py code defines a list named __all__, it is taken to be the list of module names that should be imported when from package import * is encountered. It is up to the package author to keep this list up-to-date when a new version of the package is released. Package authors may also decide not to support it, if they don’t see a use for importing * from their package. For example, the file sound/effects/__init__.py could contain the following code:
+```python
+__all__ = ["echo", "surround", "reverse"]
+```
+This would mean that from sound.effects import * would import the three named submodules of the sound.effects package.
