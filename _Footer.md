@@ -1,1 +1,1 @@
-Quantum Photonics Lab at Heriot-Watt University
+Dr Zeeshan @Quantum Photonics Lab, Heriot-Watt University
