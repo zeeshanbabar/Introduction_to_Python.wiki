@@ -1,3 +1,17 @@
+## Table of Contents
+- [Dictionaries](#Dictionaries)
+- [Looping Techniques](#Looping-Techniques)
+  - [More on Conditions](#More-on-Conditions)
+  - [Comparing Sequences and Other Types](#Comparing-Sequences-and-Other-Types)
+- [Modules](#Modules)
+  - [Executing modules as scripts](#Executing-modules-as-scripts)
+  - [The Module Search Path](The-Module-Search-Path)
+  - [“Compiled” Python files](#“Compiled”-Python-files)
+  - [Standard Modules](#Standard-Modules)
+- [Input and Output](#Input-and-Output)
+  - [Output Formatting](#Output-Formatting)
+  - [The String format() Method](#The-String-format()-Method)
+
 ## Dictionaries
 Another useful data type built into Python is the dictionary (see [Mapping Types — dict](https://docs.python.org/3/library/stdtypes.html#typesmapping)). Dictionaries are sometimes found in other languages as “associative memories” or “associative arrays”. Unlike sequences, which are indexed by a range of numbers, dictionaries are indexed by keys, which can be any immutable type; strings and numbers can always be keys. Tuples can be used as keys if they contain only strings, numbers, or tuples; if a tuple contains any mutable object either directly or indirectly, it cannot be used as a key. You can’t use lists as keys, since lists can be modified in place using index assignments, slice assignments, or methods like append() and extend().
 
@@ -6,7 +20,6 @@ It is best to think of a dictionary as a set of key: value pairs, with the requi
 The main operations on a dictionary are storing a value with some key and extracting the value given the key. It is also possible to delete a key:value pair with del. If you store using a key that is already in use, the old value associated with that key is forgotten. It is an error to extract a value using a non-existent key.
 
 Performing list(d) on a dictionary returns a list of all the keys used in the dictionary, in insertion order (if you want it sorted, just use sorted(d) [in](https://docs.python.org/3/reference/expressions.html#in)stead). To check whether a single key is in the dictionary, use the in keyword.
-
 
 Here is a small example using a dictionary:
 
@@ -179,3 +192,305 @@ Sequence objects typically may be compared to other objects with the same sequen
 Note that comparing objects of different types with < or > is legal provided that the objects have appropriate comparison methods. For example, mixed numeric types are compared according to their numeric value, so 0 equals 0.0, etc. Otherwise, rather than providing an arbitrary ordering, the interpreter will raise a [TypeError](https://docs.python.org/3/library/exceptions.html#TypeError) exception.
 
 ## Modules
+
+A module can contain executable statements as well as function definitions. These statements are intended to initialize the module. They are executed only the first time the module name is encountered in an import statement. [1](https://docs.python.org/3/tutorial/modules.html#id3) (They are also run if the file is executed as a script.)
+
+Each module has its own private namespace, which is used as the global namespace by all functions defined in the module. Thus, the author of a module can use global variables in the module without worrying about accidental clashes with a user’s global variables. On the other hand, if you know what you are doing you can touch a module’s global variables with the same notation used to refer to its functions, modname.itemname.
+
+Modules can import other modules. It is customary but not required to place all [import](https://docs.python.org/3/reference/simple_stmts.html#import) statements at the beginning of a module (or script, for that matter). The imported module names, if placed at the top level of a module (outside any functions or classes), are added to the module’s global namespace.
+
+There is a variant of the [import](https://docs.python.org/3/reference/simple_stmts.html#import) statement that imports names from a module directly into the importing module’s namespace. For example:
+
+```python
+from fibo import fib, fib2
+fib(500)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+```
+This does not introduce the module name from which the imports are taken in the local namespace (so in the example, fibo is not defined).
+
+There is even a variant to import all names that a module defines:
+
+```python
+from fibo import *
+fib(500)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+```
+This imports all names except those beginning with an underscore (_). In most cases Python programmers do not use this facility since it introduces an unknown set of names into the interpreter, possibly hiding some things you have already defined.
+
+Note that in general the practice of importing * from a module or package is frowned upon, since it often causes poorly readable code. However, it is okay to use it to save typing in interactive sessions.
+
+If the module name is followed by as, then the name following as is bound directly to the imported module.
+
+```python
+import fibo as fib
+fib.fib(500)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+```
+This is effectively importing the module in the same way that import fibo will do, with the only difference of it being available as fib.
+
+It can also be used when utilising from with similar effects:
+
+```python
+from fibo import fib as fibonacci
+fibonacci(500)
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377
+```
+Note For efficiency reasons, each module is only imported once per interpreter session. Therefore, if you change your modules, you must restart the interpreter – or, if it’s just one module you want to test interactively, use importlib.reload(), e.g. import importlib; importlib.reload(modulename).
+
+### Executing modules as scripts
+When you run a Python module with
+
+```python fibo.py <arguments>```
+the code in the module will be executed, just as if you imported it, but with the __name__ set to "__main__". That means that by adding this code at the end of your module:
+```python
+if __name__ == "__main__":
+    import sys
+    fib(int(sys.argv[1]))
+```
+you can make the file usable as a script as well as an importable module, because the code that parses the command line only runs if the module is executed as the “main” file:
+
+```python
+python fibo.py 50
+0 1 1 2 3 5 8 13 21 34
+```
+If the module is imported, the code is not run:
+
+```python
+import fibo
+```
+This is often used either to provide a convenient user interface to a module, or for testing purposes (running the module as a script executes a test suite).
+
+### The Module Search Path
+When a module named spam is imported, the interpreter first searches for a built-in module with that name. These module names are listed in sys.builtin_module_names. If not found, it then searches for a file named spam.py in a list of directories given by the variable sys.path. sys.path is initialized from these locations:
+
+The directory containing the input script (or the current directory when no file is specified).
+
+PYTHONPATH (a list of directory names, with the same syntax as the shell variable PATH).
+
+The installation-dependent default (by convention including a site-packages directory, handled by the site module).
+
+More details are at The initialization of the sys.path module search path.
+
+Note On file systems which support symlinks, the directory containing the input script is calculated after the symlink is followed. In other words the directory containing the symlink is not added to the module search path.
+After initialization, Python programs can modify sys.path. The directory containing the script being run is placed at the beginning of the search path, ahead of the standard library path. This means that scripts in that directory will be loaded instead of modules of the same name in the library directory. This is an error unless the replacement is intended. See section Standard Modules for more information.
+
+### “Compiled” Python files
+To speed up loading modules, Python caches the compiled version of each module in the __pycache__ directory under the name module.version.pyc, where the version encodes the format of the compiled file; it generally contains the Python version number. For example, in CPython release 3.3 the compiled version of spam.py would be cached as __pycache__/spam.cpython-33.pyc. This naming convention allows compiled modules from different releases and different versions of Python to coexist.
+
+Python checks the modification date of the source against the compiled version to see if it’s out of date and needs to be recompiled. This is a completely automatic process. Also, the compiled modules are platform-independent, so the same library can be shared among systems with different architectures.
+
+Python does not check the cache in two circumstances. First, it always recompiles and does not store the result for the module that’s loaded directly from the command line. Second, it does not check the cache if there is no source module. To support a non-source (compiled only) distribution, the compiled module must be in the source directory, and there must not be a source module.
+
+Some tips for experts:
+
+You can use the -O or -OO switches on the Python command to reduce the size of a compiled module. The -O switch removes assert statements, the -OO switch removes both assert statements and __doc__ strings. Since some programs may rely on having these available, you should only use this option if you know what you’re doing. “Optimized” modules have an opt- tag and are usually smaller. Future releases may change the effects of optimization.
+
+A program doesn’t run any faster when it is read from a .pyc file than when it is read from a .py file; the only thing that’s faster about .pyc files is the speed with which they are loaded.
+
+The module compileall can create .pyc files for all modules in a directory.
+
+There is more detail on this process, including a flow chart of the decisions, in PEP 3147.
+
+### Standard Modules
+Python comes with a library of standard modules, described in a separate document, the Python Library Reference (“Library Reference” hereafter). Some modules are built into the interpreter; these provide access to operations that are not part of the core of the language but are nevertheless built in, either for efficiency or to provide access to operating system primitives such as system calls. The set of such modules is a configuration option which also depends on the underlying platform. For example, the winreg module is only provided on Windows systems. One particular module deserves some attention: sys, which is built into every Python interpreter. The variables sys.ps1 and sys.ps2 define the strings used as primary and secondary prompts:
+
+```python
+import sys
+sys.ps1
+'>>> '
+sys.ps2
+'... '
+sys.ps1 = 'C> '
+C> print('Yuck!')
+Yuck!
+C>
+```
+These two variables are only defined if the interpreter is in interactive mode.
+
+The variable sys.path is a list of strings that determines the interpreter’s search path for modules. It is initialized to a default path taken from the environment variable PYTHONPATH, or from a built-in default if PYTHONPATH is not set. You can modify it using standard list operations:
+
+```python
+import sys
+sys.path.append('/ufs/guido/lib/python')
+```
+
+## Input and Output
+There are several ways to present the output of a program; data can be printed in a human-readable form, or written to a file for future use. This section will discuss some of the possibilities.
+
+### Output Formatting
+
+So far we’ve encountered two ways of writing values: expression statements and the [print()](https://docs.python.org/3/library/functions.html#print) function. (A third way is using the write() method of file objects; the standard output file can be referenced as sys.stdout. See the Library Reference for more information on this.)
+
+Often you’ll want more control over the formatting of your output than simply printing space-separated values. There are several ways to format output.
+
+To use [formatted string literals](https://docs.python.org/3/tutorial/inputoutput.html#tut-f-strings), begin a string with f or F before the opening quotation mark or triple quotation mark. Inside this string, you can write a Python expression between { and } characters that can refer to variables or literal values.
+
+```python
+year = 2016
+event = 'Referendum'
+f'Results of the {year} {event}'
+'Results of the 2016 Referendum'
+```
+The [str.format()](https://docs.python.org/3/library/stdtypes.html#str.format) method of strings requires more manual effort. You’ll still use { and } to mark where a variable will be substituted and can provide detailed formatting directives, but you’ll also need to provide the information to be formatted.
+
+
+```python
+yes_votes = 42_572_654
+no_votes = 43_132_495
+percentage = yes_votes / (yes_votes + no_votes)
+'{:-9} YES votes  {:2.2%}'.format(yes_votes, percentage)
+' 42572654 YES votes  49.67%'
+```
+Finally, you can do all the string handling yourself by using string slicing and concatenation operations to create any layout you can imagine. The string type has some methods that perform useful operations for padding strings to a given column width.
+
+When you don’t need fancy output but just want a quick display of some variables for debugging purposes, you can convert any value to a string with the [repr()](https://docs.python.org/3/library/functions.html#repr) or [str()](https://docs.python.org/3/library/stdtypes.html#str) functions.
+
+The [str()](https://docs.python.org/3/library/stdtypes.html#str) function is meant to return representations of values which are fairly human-readable, while [repr()](https://docs.python.org/3/library/functions.html#repr) is meant to generate representations which can be read by the interpreter (or will force a [SyntaxError](https://docs.python.org/3/library/exceptions.html#SyntaxError) if there is no equivalent syntax). For objects which don’t have a particular representation for human consumption, [str()](https://docs.python.org/3/library/stdtypes.html#str) will return the same value as [repr()](https://docs.python.org/3/library/functions.html#repr). Many values, such as numbers or structures like lists and dictionaries, have the same representation using either function. Strings, in particular, have two distinct representations.
+
+Some examples:
+
+```python
+s = 'Hello, world.'
+str(s)
+'Hello, world.'
+repr(s)
+"'Hello, world.'"
+str(1/7)
+'0.14285714285714285'
+x = 10 * 3.25
+y = 200 * 200
+s = 'The value of x is ' + repr(x) + ', and y is ' + repr(y) + '...'
+print(s)
+The value of x is 32.5, and y is 40000...
+# The repr() of a string adds string quotes and backslashes:
+hello = 'hello, world\n'
+hellos = repr(hello)
+print(hellos)
+'hello, world\n'
+# The argument to repr() may be any Python object:
+repr((x, y, ('spam', 'eggs')))
+"(32.5, 40000, ('spam', 'eggs'))"
+```
+
+The [string](https://docs.python.org/3/library/string.html#module-string) module contains a [Template](https://docs.python.org/3/library/string.html#string.Template) class that offers yet another way to substitute values into strings, using placeholders like $x and replacing them with values from a dictionary, but offers much less control of the formatting.
+
+### The String format() Method
+
+Basic usage of the [str.format()](https://docs.python.org/3/library/stdtypes.html#str.format) method looks like this:
+
+```python
+print('We are the {} who say "{}!"'.format('knights', 'Ni'))
+We are the knights who say "Ni!"
+```
+The brackets and characters within them (called format fields) are replaced with the objects passed into the [str.format()](https://docs.python.org/3/library/stdtypes.html#str.format) method. A number in the brackets can be used to refer to the position of the object passed into the [str.format()](https://docs.python.org/3/library/stdtypes.html#str.format) method.
+
+```python
+print('{0} and {1}'.format('spam', 'eggs'))
+spam and eggs
+print('{1} and {0}'.format('spam', 'eggs'))
+eggs and spam
+```
+If keyword arguments are used in the [str.format()](https://docs.python.org/3/library/stdtypes.html#str.format) method, their values are referred to by using the name of the argument.
+
+```python
+print('This {food} is {adjective}.'.format(
+      food='spam', adjective='absolutely horrible'))
+This spam is absolutely horrible.
+```
+Positional and keyword arguments can be arbitrarily combined:
+
+```python
+print('The story of {0}, {1}, and {other}.'.format('Bill', 'Manfred',
+                                                   other='Georg'))
+The story of Bill, Manfred, and Georg.
+```
+If you have a really long format string that you don’t want to split up, it would be nice if you could reference the variables to be formatted by name instead of by position. This can be done by simply passing the dict and using square brackets '[]' to access the keys.
+
+```python
+table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 8637678}
+print('Jack: {0[Jack]:d}; Sjoerd: {0[Sjoerd]:d}; '
+      'Dcab: {0[Dcab]:d}'.format(table))
+Jack: 4098; Sjoerd: 4127; Dcab: 8637678
+```
+This could also be done by passing the table dictionary as keyword arguments with the ** notation.
+
+```python
+table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 8637678}
+print('Jack: {Jack:d}; Sjoerd: {Sjoerd:d}; Dcab: {Dcab:d}'.format(**table))
+Jack: 4098; Sjoerd: 4127; Dcab: 8637678
+```
+This is particularly useful in combination with the built-in function [vars()](https://docs.python.org/3/library/functions.html#vars), which returns a dictionary containing all local variables.
+
+As an example, the following lines produce a tidily aligned set of columns giving integers and their squares and cubes:
+
+```python
+for x in range(1, 11):
+    print('{0:2d} {1:3d} {2:4d}'.format(x, x*x, x*x*x))
+
+ 1   1    1
+ 2   4    8
+ 3   9   27
+ 4  16   64
+ 5  25  125
+ 6  36  216
+ 7  49  343
+ 8  64  512
+ 9  81  729
+10 100 1000
+```
+For a complete overview of string formatting with [str.format()](https://docs.python.org/3/library/stdtypes.html#str.format), see [Format String Syntax](https://docs.python.org/3/library/string.html#formatstrings).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
